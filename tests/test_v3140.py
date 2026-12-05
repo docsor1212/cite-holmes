@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """v3.14.0 测试:--grill 对抗审查(F1)+SKILL 分层瘦身(F2,评测 usability 4.5 失分面对策)。"""
 import os
+import skill_budget
 import sys
 import unittest
 import unittest.mock
@@ -80,8 +81,8 @@ class TestSkillSlimDown(unittest.TestCase):
         zh = len(open(os.path.join(SK, "SKILL_ZH.md"), encoding="utf-8").read().splitlines())
         # v4.2.0 起预算 +7：GB/T 中文医学引用/注册库两行能力×边界（瘦身后每版
         # 能力行小步增长是常态，超预算即触发下沉 review）
-        self.assertLessEqual(en, 222, f"EN {en} 行")
-        self.assertLessEqual(zh, 202, f"ZH {zh} 行")
+        self.assertLessEqual(en, skill_budget.BUD["en"], f"EN {en} 行")
+        self.assertLessEqual(zh, skill_budget.BUD["zh"], f"ZH {zh} 行")
 
     def test_sunk_files_exist(self):
         sec = open(os.path.join(SK, "references", "security.md"), encoding="utf-8").read()
@@ -130,8 +131,8 @@ class TestSkillSlimDown(unittest.TestCase):
         self.assertEqual(seg.count("return 2"), 3)
 
     def test_version_bumped(self):
-        self.assertEqual(vr.VERSION, "6.6.0")
-        self.assertIn("version: 6.6.0",
+        self.assertEqual(vr.VERSION, "6.9.0")
+        self.assertIn("version: 6.9.0",
                       open(os.path.join(SK, "SKILL.md"), encoding="utf-8").read())
 
 

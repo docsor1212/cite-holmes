@@ -6,6 +6,7 @@ F42=unpaywall_lookup 解析/静默/三门 helper；F43=MCP 新工具（源码锚
 F44=render_html 学界用法节对齐 md 层。全部 sealed（urlopen 桩/tmpdir，零真网）。"""
 import json
 import os
+import skill_budget
 import sys
 import unittest
 import unittest.mock
@@ -208,8 +209,8 @@ class Docs(unittest.TestCase):
     def test_budgets_and_anchors(self):
         en = open(os.path.join(SK, "SKILL.md"), encoding="utf-8").read()
         zh = open(os.path.join(SK, "SKILL_ZH.md"), encoding="utf-8").read()
-        self.assertLessEqual(len(en.splitlines()), 222)
-        self.assertLessEqual(len(zh.splitlines()), 202)
+        self.assertLessEqual(len(en.splitlines()), skill_budget.BUD["en"])
+        self.assertLessEqual(len(zh.splitlines()), skill_budget.BUD["zh"])
         for t in (en, zh):
             self.assertIn("discover_references", t)
             self.assertIn("build_review_kit", t)

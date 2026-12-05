@@ -8,6 +8,7 @@
 from _mocks import engine_full_text  # noqa: E402
 import json
 import os
+import skill_budget
 import re
 import sys
 import unittest
@@ -105,8 +106,8 @@ class Consistency_DualCopyADR(unittest.TestCase):
         self.assertIn("Accepted", s)
         en = open(os.path.join(SK, "SKILL.md"), encoding="utf-8").read()
         zh = open(os.path.join(SK, "SKILL_ZH.md"), encoding="utf-8").read()
-        self.assertLessEqual(len(en.splitlines()), 222)
-        self.assertLessEqual(len(zh.splitlines()), 202)
+        self.assertLessEqual(len(en.splitlines()), skill_budget.BUD["en"])
+        self.assertLessEqual(len(zh.splitlines()), skill_budget.BUD["zh"])
 
 
 

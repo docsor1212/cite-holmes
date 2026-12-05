@@ -8,6 +8,7 @@
 import io
 import json
 import os
+import skill_budget
 import sys
 import unittest
 import unittest.mock
@@ -156,8 +157,8 @@ class F26_Docs(unittest.TestCase):
         zh = open(os.path.join(SK, "SKILL_ZH.md"), encoding="utf-8").read()
         self.assertIn("Scholarly usage & open access", en)  # v5.6 行题扩展
         self.assertIn("学界用法与开放获取", zh)  # v5.6 行题扩展
-        self.assertLessEqual(len(en.splitlines()), 222, "EN 行预算")
-        self.assertLessEqual(len(zh.splitlines()), 202, "ZH 行预算")
+        self.assertLessEqual(len(en.splitlines()), skill_budget.BUD["en"], "EN 行预算")
+        self.assertLessEqual(len(zh.splitlines()), skill_budget.BUD["zh"], "ZH 行预算")
 
     def test_faq_doctor_entry(self):
         faq = open(os.path.join(SK, "references", "faq.md"),

@@ -7,6 +7,7 @@ F33=--research-profile 三键默认值注入（显式旗标优先，绝不改判
 全部 sealed（金标集 offline，零真网）。"""
 import json
 import os
+import skill_budget
 import sys
 import tempfile
 import unittest
@@ -125,8 +126,8 @@ class Docs(unittest.TestCase):
     def test_budget_and_anchors(self):
         en = open(os.path.join(SK, "SKILL.md"), encoding="utf-8").read()
         zh = open(os.path.join(SK, "SKILL_ZH.md"), encoding="utf-8").read()
-        self.assertLessEqual(len(en.splitlines()), 222)
-        self.assertLessEqual(len(zh.splitlines()), 202)
+        self.assertLessEqual(len(en.splitlines()), skill_budget.BUD["en"])
+        self.assertLessEqual(len(zh.splitlines()), skill_budget.BUD["zh"])
         self.assertIn("--research-profile", en)
         self.assertIn("--research-profile", zh)
         bm = open(os.path.join(SK, "docs", "benchmark.md"), encoding="utf-8").read()

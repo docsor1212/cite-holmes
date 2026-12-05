@@ -6,6 +6,7 @@ F34=审稿人预演就地嵌入（--grill 同款生成器，判定不变）；
 F35=稿件审计报告（P0/P1/P2 分级+行动清单，机械层重组绝不新造判定）；
 F36=MCP README「核验后端」接线示例。全部 sealed（--demo --offline，零真网）。"""
 import os
+import skill_budget
 import sys
 import tempfile
 import unittest
@@ -110,8 +111,8 @@ class F36_McpBackend(unittest.TestCase):
     def test_docs_budget_unchanged(self):
         en = open(os.path.join(SK, "SKILL.md"), encoding="utf-8").read()
         zh = open(os.path.join(SK, "SKILL_ZH.md"), encoding="utf-8").read()
-        self.assertLessEqual(len(en.splitlines()), 222)
-        self.assertLessEqual(len(zh.splitlines()), 202)
+        self.assertLessEqual(len(en.splitlines()), skill_budget.BUD["en"])
+        self.assertLessEqual(len(zh.splitlines()), skill_budget.BUD["zh"])
         self.assertIn("--audit-mode", en)
         self.assertIn("--audit-mode", zh)
         self.assertIn("--reviewer", en)

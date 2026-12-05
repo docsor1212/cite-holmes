@@ -9,6 +9,7 @@ F40 --refs-dir 文献库批量；F41 --next-round 下一轮种子（invalid 不�
 import io
 import json
 import os
+import skill_budget
 import sys
 import tempfile
 import unittest
@@ -230,8 +231,8 @@ class Docs(unittest.TestCase):
     def test_budgets_and_anchors(self):
         en = open(os.path.join(SK, "SKILL.md"), encoding="utf-8").read()
         zh = open(os.path.join(SK, "SKILL_ZH.md"), encoding="utf-8").read()
-        self.assertLessEqual(len(en.splitlines()), 222)
-        self.assertLessEqual(len(zh.splitlines()), 202)
+        self.assertLessEqual(len(en.splitlines()), skill_budget.BUD["en"])
+        self.assertLessEqual(len(zh.splitlines()), skill_budget.BUD["zh"])
         self.assertIn("--refs-dir", en)
         self.assertIn("--next-round", en)
         self.assertIn("--refs-dir", zh)

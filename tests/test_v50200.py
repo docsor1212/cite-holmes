@@ -9,6 +9,7 @@ from _mocks import engine_full_text  # noqa: E402
 import io
 import json
 import os
+import skill_budget
 import sys
 import tempfile
 import unittest
@@ -215,8 +216,8 @@ class Docs(unittest.TestCase):
         zh = open(os.path.join(SK, "SKILL_ZH.md"), encoding="utf-8").read()
         self.assertIn("Deep-research controls", en)
         self.assertIn("深度研究控制", zh)
-        self.assertLessEqual(len(en.splitlines()), 222)
-        self.assertLessEqual(len(zh.splitlines()), 202)
+        self.assertLessEqual(len(en.splitlines()), skill_budget.BUD["en"])
+        self.assertLessEqual(len(zh.splitlines()), skill_budget.BUD["zh"])
         vd = open(os.path.join(SK, "references", "verification-details.md"),
                   encoding="utf-8").read()
         self.assertIn("--source-policy", vd)

@@ -69,7 +69,7 @@ class TestV110(unittest.TestCase):
     # ---------- 版本 ----------
 
     def test_version_bumped_110(self):
-        self.assertEqual(vr.VERSION, "6.9.0")
+        self.assertEqual(vr.VERSION, "6.9.1")
 
     # ---------- 并行验证 ----------
 
@@ -184,6 +184,8 @@ class TestV110(unittest.TestCase):
     # ---------- 批内缓存 ----------
 
     def test_cache_reuses_duplicate_doi(self):
+        # v6.9.1（马拉松 P1-2）契约更新：复用只发生在「同标识符+同声称题名」——
+        # 不同声称题名是不同引用，必须各自验证（判定依赖题名相似度）
         calls = {"n": 0}
         lock = vr.threading.Lock()
 
@@ -197,13 +199,13 @@ class TestV110(unittest.TestCase):
                     "needs_human_check": False, "checks": {}}
 
         refs = [{"title": "First", "doi": "10.1000/same"},
-                {"title": "Second", "doi": "10.1000/same"}]
+                {"title": "First", "doi": "10.1000/same"}]
         p = self._write_refs(refs)
         out = os.path.join(self.tmp, "r.md")
         with unittest.mock.patch.object(vr, "verify_one", side_effect=fake):
             vr.main_with_args(["--refs", p, "--out", out, "--cache-path", os.path.join(self.tmp, "dc6.sqlite3"), "--workers", "2",
                                "--interval", "0"])
-        self.assertEqual(calls["n"], 1, "同 DOI 第二条应命中缓存，不重复验证")
+        self.assertEqual(calls["n"], 1, "同 DOI 同题名第二条应命中缓存，不重复验证")
         doc = json.load(open(out.rsplit(".", 1)[0] + ".json", encoding="utf-8"))
         self.assertIn("复用缓存判定", doc["results"][1]["note"])
         self.assertEqual(doc["results"][1]["index"], 2, "缓存命中后 index 归位")
@@ -211,15 +213,58 @@ class TestV110(unittest.TestCase):
         self.assertEqual(doc["results"][1]["verdict"], "partial")
         self.assertIn("重复", doc["results"][1]["note"])
 
+    def test_cache_same_doi_different_title_verified_separately(self):
+        # v6.9.1（马拉松 P1-2 实锤锁）：同 DOI 异题名=不同引用，各自由
+        # verify_one 独立判定（doc4 串染病灶：跟随者复制领导者判定→双 invalid）
+        calls = {"n": 0}
+        seen_titles = []
+        lock = vr.threading.Lock()
+
+        def fake(ref, idx, offline, timeout, medical=False):
+            with lock:
+                calls["n"] += 1
+                seen_titles.append(str(ref.get("title") or ""))
+            v = "invalid" if "Marine" in str(ref.get("title") or "") else "verified"
+            return {"index": idx, "title": str(ref.get("title") or "")[:48], "url": "",
+                    "doi": str(ref.get("doi") or ""), "pmid": "", "arxiv": "",
+                    "source": "", "year": None, "tier": "journal", "semantic": "",
+                    "verdict": v, "http_status": 200, "note": "",
+                    "needs_human_check": False, "checks": {}}
+
+        refs = [{"title": "Marine microbiome of the deep", "doi": "10.1000/same"},
+                {"title": "Classification criteria for fevers", "doi": "10.1000/same"}]
+        p = self._write_refs(refs)
+        out = os.path.join(self.tmp, "r2.md")
+        with unittest.mock.patch.object(vr, "verify_one", side_effect=fake):
+            vr.main_with_args(["--refs", p, "--out", out, "--cache-path", os.path.join(self.tmp, "dc6b.sqlite3"), "--workers", "2",
+                               "--interval", "0"])
+        self.assertEqual(calls["n"], 2, "同 DOI 异题名必须各自验证（不得复制判定）")
+        doc = json.load(open(out.rsplit(".", 1)[0] + ".json", encoding="utf-8"))
+        by_idx = {r["index"]: r for r in doc["results"]}
+        self.assertEqual(by_idx[1]["verdict"], "invalid")
+        self.assertEqual(by_idx[2]["verdict"], "verified", "第二条不得继承首条判定")
+        self.assertNotIn("复用缓存判定", by_idx[2]["note"])
+
     def test_cache_key_priority(self):
+        # v6.9.1：键含规范化题名维度（同标识符异题名=不同键）
         self.assertEqual(vr._cache_key({"doi": " 10.1/X ", "url": "https://a.com/b"}),
-                         ("doi", "10.1/x"))
+                         ("doi", "10.1/x", ""))
+        self.assertEqual(
+            vr._cache_key({"doi": "10.1/x", "title": "A  Title"}),
+            vr._cache_key({"doi": "10.1/x", "title": "a  title"}),
+            "题名规范化（空白/大小写归一）后应同键",
+        )
+        self.assertNotEqual(
+            vr._cache_key({"doi": "10.1/x", "title": "Alpha"}),
+            vr._cache_key({"doi": "10.1/x", "title": "Beta"}),
+            "同 DOI 异题名必须异键",
+        )
         self.assertEqual(vr._cache_key({"url": "https://a.com/b"}),
-                         ("url", "https://a.com/b"))
+                         ("url", "https://a.com/b", ""))
         self.assertEqual(vr._cache_key({"pmid": "123456"}),
-                         ("pmid", "123456"))
+                         ("pmid", "123456", ""))
         self.assertEqual(vr._cache_key({"arxiv": "2607.22693"}),
-                         ("arxiv", "2607.22693"))
+                         ("arxiv", "2607.22693", ""))
         self.assertEqual(vr._cache_key({"title": "only title"}), ())
 
     # ---------- 全局网络降级 ----------
